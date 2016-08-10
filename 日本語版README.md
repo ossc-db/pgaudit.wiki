@@ -2,6 +2,12 @@
 ## pgaudit.config_file
 pgaudit専用設定ファイルへのパスを設定
 
+-設定例
+```
+$ cat postgresql.conf
+pgaudit.config_file = '/path/to/audit.conf'
+```
+
 # pgaudit専用設定ファイル
 pgauditは起動時に`pgaudit.config_file`に設定されたファイルを読み込みます。
 
