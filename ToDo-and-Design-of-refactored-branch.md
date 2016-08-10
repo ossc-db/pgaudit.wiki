@@ -159,14 +159,13 @@ class = 'READ, WRITE'
   - エラーコード整備、エラー対応(ereportやelogの出力)★
   - syslog対応★
     - 設定値のパース部分だけはできてる。
-  - optionsセクションのruleを他の名前にする。ruleセクションでもroleを使いたいので、object_logging_roleとかにする。
   - 出力フォーマットを決める。
     - `format`を実装する場合は必要ないが、固定フォーマットで監査ログを出力する場合は、必要な情報を出すようにする。
 - ルール対応★(各種ルールを判定できるようにする。優先度高順)
   - class
     - 出力対象とする操作をREAD, WRITE, MISC等で指定する。オリジナルのpgauditにもある機能。
     - 既存のpgauditにもあるので必須。優先度高。
-  - role(またはsession_logging_role)
+  - audit_role
     - 指定されたロールに所属するユーザが監査ログの出力対象になる。ユーザ名ではなく、ロールを指定するところが大切。
     - ロールを使って監査ユーザを判別できるようにする。優先度高。
   - application_name, remote_host, remote_port
