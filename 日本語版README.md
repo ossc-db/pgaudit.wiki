@@ -2,7 +2,7 @@
 ## pgaudit.config_file
 pgaudit専用設定ファイルへのパスを設定
 
--設定例
+- 設定例
 ```
 $ cat postgresql.conf
 pgaudit.config_file = '/path/to/audit.conf'
@@ -45,18 +45,21 @@ remote_port = '5432, 6543'
 - `#`で始まる行はコメント行として扱われ無視されます。
 
 ## <a name="section_output"> outputセクション
-以下の出力先に関数パラメータを指定します。
+`outputセクション`では、監査ログの出力先を設定出来ます。
+以下の設定値が指定可能です。
 - logger
   - `serverlog`または`syslog`を指定。
-- level
-- pathlog
-- facility
-- priority
-- ident
-- option
+- logger = 'syslog'にした場合、追加で以下の設定値が指定可能です。
+  - level
+  - pathlog
+  - facility
+  - priority
+  - ident
+  - option
 
 ## <a name="section_options"> optionsセクション
-以下のパラメータを指定します。(これらはオリジナルのpgauditの設定値を同じです)
+`optionsセクション`では、出力される監査ログのログレベルやOBJECTロギング等の設定が可能です。
+以下の設定値が指定可能です。(これらはオリジナルのpgauditの設定値を同じです)
 - log_parameter
 - log_catalog
 - log_statement_once
@@ -65,21 +68,21 @@ remote_port = '5432, 6543'
 
 ## <a name="section_rule"> ruleセクション
 pgauditでは`rule`セクションにルールを設定することで、出力する監査ログを絞り込むことが可能です。
-すべてのルールに一致する監査ログのみが出力されます。
+指定されているすべてのルールに一致する監査ログのみが出力されます。(なにもルールが設定されていない場合も監査ログが出力されます)
 
 設定できるルールは以下の通りです。
-- format
-- class
-- audit_role
-- object_type
-- timestamp
-- remote_host
-- database
-- object_id
+- [format](#rule_format)
+- [class](#rule_class)
+- [audit_role](#rule_audit_role)
+- [object_type](#rule_object_type)
+- [timestamp](#rule_timstamp)
+- [remote_host](#rule_remote_host)
+- [database](#rule_databse)
+- [object_id](#rule_object_id)
+- [remote_host](#rule_remote_host)
 - command_id
 - object_type
 - application_name
-- remote_host
 - remote_port
 
 ### ルール : format
@@ -92,7 +95,7 @@ pgauditでは`rule`セクションにルールを設定することで、出力�
 format = 'AUDIT: SESSION,%statement_id,%sub_statement_id,%class,%command_tag,%object_type,%object_id,%command_text
 ```
 
-### ルール : class
+### <a name="rule_class"> ルール : class
 `class`には監査ログとして出力するSQLの種類、操作をカンマ区切りで指定します。
 
 指定できる値とそれぞれが対応するイベントは以下の通りです。
@@ -115,7 +118,7 @@ format = 'AUDIT: SESSION,%statement_id,%sub_statement_id,%class,%command_tag,%ob
 class = 'READ, WRITE'
 ```
 
-### ルール : audit_role
+### <a name="rule_audit_role"> ルール : audit_role
 `audit_role`には監査対象とするユーザが所属しているロールを指定します。
 
 ```:設定例
@@ -123,7 +126,7 @@ class = 'READ, WRITE'
 audit_role = 'auditrole'
 ```
 
-###　ルール : object_type
+###　<a name="rule_object_type"> ルール : object_type
 `object_type`には監査対象とするオブジェクトの種類を指定します。
 
 設定できる値は以下の通りです。
@@ -142,7 +145,7 @@ audit_role = 'auditrole'
 object_type = 'TABLE, INDEX'
 ```
 
-### ルール : timestamp
+### <a name="rule_timestamp"> ルール : timestamp
 `timestamp`では監査ログを出力する時間帯を`HH:MM:SS-HH:MM:SS`形式で指定します。
 
 ```:設定例
@@ -150,7 +153,7 @@ object_type = 'TABLE, INDEX'
 timestamp = '00:00:00-02:00:00, 11:00:00-13:00:00'
 ```
 
-### ルール : database
+### <a name="rule_database"> ルール : database
 `database`では監査対象とするデータベースをカンマ区切りで指定します。
 
 ```:設定例
@@ -158,7 +161,7 @@ timestamp = '00:00:00-02:00:00, 11:00:00-13:00:00'
 database = 'postgres, improtant_db'
 ```
 
-### ルール : remote_host
+### <a name="rule_remote_host"> ルール : remote_host
 `remote_host`には監査対象とするホスト名をカンマ区切りで指定します。
 
 ```:設定例
@@ -166,7 +169,7 @@ database = 'postgres, improtant_db'
 remote_host = 'localhost, 192.168.1.10'
 ```
 
-## ルール : object_id
+## <a name="rule_object_id"> ルール : object_id
 `object_id`では監査対象とするテーブ名を**スキーマ名付き**でカンマ区切りで指定します。
 
 ```:設定例
