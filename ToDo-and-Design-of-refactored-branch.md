@@ -155,7 +155,7 @@ class = 'READ, WRITE'
 - 全般
   - int, timestamp, bitmapのルールの判定関数の作成★
     - apply_integer/timestamp/bitmap_rule関数を作成する。
-　　　- 関数(中身なし)はあるので、apply_string()を参考に中身を埋める。(rule.c)
+    - 関数(中身なし)はあるので、apply_string()を参考に中身を埋める。(rule.c)
   - エラーコード整備、エラー対応(ereportやelogの出力)★
   - syslog対応★
     - 設定値のパース部分だけはできてる。
