@@ -85,7 +85,7 @@ pgauditでは`rule`セクションにルールを設定することで、出力�
 - application_name
 - remote_port
 
-### ルール : format
+### <a name="rule_format"> ルール : format
 `format`には出力する監査ログの書式を設定します。
 
 ★使える書式は後で書く。
@@ -126,7 +126,7 @@ class = 'READ, WRITE'
 audit_role = 'auditrole'
 ```
 
-###　<a name="rule_object_type"> ルール : object_type
+### <a name="rule_object_type"> ルール : object_type
 `object_type`には監査対象とするオブジェクトの種類を指定します。
 
 設定できる値は以下の通りです。
@@ -169,7 +169,7 @@ database = 'postgres, improtant_db'
 remote_host = 'localhost, 192.168.1.10'
 ```
 
-## <a name="rule_object_id"> ルール : object_id
+### <a name="rule_object_id"> ルール : object_id
 `object_id`では監査対象とするテーブ名を**スキーマ名付き**でカンマ区切りで指定します。
 
 ```:設定例
@@ -186,6 +186,7 @@ pgaudit.config_file = '/home/masahiko/pgsql/master/data/audit.conf'
 shared_preload_libraries = 'pgaudit'
 ```
 - pgaudit設定ファイル
+```
 [output]
 logger = "serverlog"
 
@@ -195,7 +196,6 @@ log_parameter = on
 log_statement_once = on
 
 [rule]
-format = 'SESSION : AUDIT %'
 class = 'READ, WRITE, ERROR, SYSTEM, CONNECTION'
 database = 'postgres'
 timestamp = '00:00:00-12:00:00, 13:00:00-22:00:00'
