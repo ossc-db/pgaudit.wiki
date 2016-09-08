@@ -98,28 +98,33 @@ struct AuditRule rules_template[] =
 処理のメインとなる関数(hook等)をpgaudit.c、pgaudit.hに定義(個人的にはここも用途別にファイルを分けたい。。)
 
 ログ出力の設計は以下のとおり。
-- SESSIONログはlog_audit_eventまたは、emit_log_hookで出力する。
-- 出力するイベントはすべてのルールにマッチしたイベントのみ
-  - 複数のルールにマッチしたイベントは、マッチした分だけのログが出力される
-　- 1SQLで複数の監査ログが出力される可能性もある。
-- `log_audit_event`
-  - 基本的にすべてのイベントはlog_audit_eventを通り、
-    1. apply_all_rules()がtrue　かつ
-    1. stackItem->granted == false　　のイベントがSESSIONログとして出力される。
-- `emit_log_hook`
-  - emit_log_hookですべてのログを引っ掛けて、目的のログかどうかを文字列一致で判定して、出力する。(advancedでやっている方法踏襲）
-  - なにか他にいい方法があれば採用したい。
-- pgaudit内でのログ出力はEREPORT(ereport相当)、ELOG(elog相当)を使用する
-　- これは、emit_log_hookの無限ループにならないようにするため。
-- 設定ファイルで`log_level`が設定できるが、これは**監査ログのみ**を対象とする。通常の運用で出すpgauditのログには適用されないようにする。
-- `format`に応じたログ出力はこのファイルに記載する。
-  - 実装の際は`log_line_prefix`の実装を参考にする。
+- 出力内部関数
+  - SESSIONログはlog_audit_eventまたは、emit_log_hookで出力する。
+    - `log_audit_event()`関数
+      - 基本的にすべてのイベントはlog_audit_eventを通り、
+        1. apply_all_rules()がtrue　かつ
+        1. stackItem->granted == false　　のイベントがSESSIONログとして出力される。
+  - `emit_log_hook()`関数
+    - emit_log_hookですべてのログを引っ掛けて、目的のログかどうかを文字列一致で判定して、出力する。(advancedでやっている方法踏襲）
+    - なにか他にいい方法があれば採用したい。
+  - pgaudit内でのログ出力はEREPORT(ereport相当)、ELOG(elog相当)を使用する
+   　- これは、emit_log_hookの無限ループにならないようにするために用意した。
+- 監査ログ以外のサーバログの扱い
+  - 設定ファイルで`log_level`が設定できるが、これは**監査ログのみ**を対象とする。通常の運用で出すpgauditのログには適用されないようにする。
+- 監査ログの内容
+  - 監査に必要な固定の内容のデータを出力。(いつ、誰が、どこから、何をした、など)
+  - 出力形式は、`options`セクションでcsv、ssv(スペース区切り)、key-value(auditdの出力形式にあわせて)から選択可能。
+    - csvの例) ap_srv,10000,SELECT,TABLE,SELECT * FROM rel;
+    - key-vauleの例)　host=ap_srv port=10000 command=SELECT kind=TABLE sql=SELECT * FROM rel;
+    - ssvの例) ap_srv 10000 SELECT TABLE "SELECT * FROM rel;"
 
 ## ルールの判定
 基本方針は、
 - **「ルールが未定儀=出力」** 。これはオリジナルpgauditと仕様が異なる所なので注意。(例えば、ruleにclassがない場合はすべてのclassを出力することになる)
 - ルールセクション自体の記述がない場合は、ルールがないということになるので監査ログ出力はしない。
 - 指定されているルールが全部一致した場合に監査ログを出力する。
+  - 複数のルールにマッチしたイベントは、マッチした分だけのログが出力される
+ 　- なので一つのSQLで複数の監査ログが出力される可能性もある。
 
 - 例1 (ruleセクションのみ→全ログを出力)
 ```
@@ -161,7 +166,8 @@ class = 'READ, WRITE'
   - syslog対応★
     - 設定値のパース部分だけはできてる。
   - 出力フォーマットを決める。
-    - `format`を実装する場合は必要ないが、固定フォーマットで監査ログを出力する場合は、必要な情報を出すようにする。
+    - `format`を実装する場合は必要ないと考えているが、固定フォーマットで監査ログを出力する場合は、必要な情報を出すようにする。
+    - 複数の形式で監査ログを出力できるようにする。csv、ssv、key-valueなど。
   - `log_connections`, `log_disconnections`がOFFでも起動出来てしまう。
     - OFFになっているかを起動時にチェックするようにしてもいいかも。
   - class = 'NONE, READ'等が設定可能
