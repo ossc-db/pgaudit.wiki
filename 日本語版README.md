@@ -59,12 +59,14 @@ remote_port = '5432, 6543'
 
 ## <a name="section_options"> optionsセクション
 `optionsセクション`では、出力される監査ログのログレベルやOBJECTロギング等の設定が可能です。
-以下の設定値が指定可能です。(これらはオリジナルのpgauditの設定値を同じです)
+以下の設定値が指定可能です。
 - log_parameter
 - log_catalog
 - log_statement_once
 - log_level
 - role
+- log_format
+  - csv, ssv, key_valueから選択可能。
 
 ## <a name="section_rule"> ruleセクション
 pgauditでは`rule`セクションにルールを設定することで、出力する監査ログを絞り込むことが可能です。
