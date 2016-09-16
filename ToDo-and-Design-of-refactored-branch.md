@@ -160,27 +160,23 @@ class = 'READ, WRITE'
 # ToDo(★は優先度高）
 - 全般
   - int, timestampルールの判定関数の作成★
-    - apply_integer/timestamp/bitmap_rule関数を作成する。
+    - apply_integer/timestamp_rule関数を作成する。
     - 関数(中身なし)はあるので、apply_string()を参考に中身を埋める。(rule.c)
   - エラーコード整備、エラー対応(ereportやelogの出力)★
   - syslog対応★
     - 設定値のパース部分だけはできてる。
-  - 出力フォーマットを決める。
+  - 出力フォーマットを決める★
     - `format`を実装する場合は必要ないと考えているが、固定フォーマットで監査ログを出力する場合は、必要な情報を出すようにする。
-    - 複数の形式で監査ログを出力できるようにする。csv、ssv、key-valueなど。
+    - 複数の形式で監査ログを出力できるようにする。csv、ssv、key-valueなど。最低でもcsvはサポートする。
   - `log_connections`, `log_disconnections`がOFFでも起動出来てしまう。
     - OFFになっているかを起動時にチェックするようにしてもいいかも。
-  - class = 'NONE, READ'等が設定可能
-- ルール対応★(各種ルールを判定できるようにする。優先度高順)
-  - audit_role
+- ルール対応(各種ルールを判定できるようにする。優先度高順)
+  - audit_role★
     - 指定されたロールに所属するユーザが監査ログの出力対象になる。ユーザ名ではなく、ロールを指定するところが大切。
     - ロールを使って監査ユーザを判別できるようにする。優先度高。
-  - application_name, remote_host, remote_port
+  - application_name, remote_host, remote_port★
     - 監査ログの出力対象となる接続先を指定する。一番使われそうなのはremote_host。
     - 上記の3つはどれか一つだけ実装されていればOKとしてもいいかも。優先度高。
-  - format
-    - 出力する監査ログのフォーマットを指定する。log_line_prefixと同じような感じ。
-    - あったら便利という程度なので、優先度中。
   - object_type
     - 出力対象とするオブジェクトの種類をTABLE, INDEX等で指定する。
     - あったら便利だけど使用頻度は低いので、優先度低。
@@ -191,5 +187,6 @@ class = 'READ, WRITE'
     - 出力対象とする操作をSELECT, UPDATE等で指定する。
     - classと同じような効果になるので、優先度低。
 - その他
-  - テスト★（できてると思ってる機能もあんまりテストしていないのでちゃんとやりたい）
-  - advancedブランチのregression testを実行
+  - テスト★
+    - 機能を追加するときは対応するテストと一緒にPRしてください。
+  - advancedブランチのregression testを取り込む。
