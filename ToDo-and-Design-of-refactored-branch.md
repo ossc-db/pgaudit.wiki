@@ -71,7 +71,10 @@ log_error = on
 - 各ルールに関するパラメータ
   - すべてのルール共通で指定できるもの
     - timestamp, database, audit_role, application_name, remote_host, remote_port, log_error
-  - `SQL rule`セクションは上記に加えて以下が設定可能
+  - `connection rule`セクションは加えて以下が設定可能
+    - log_replication
+    - log_replication = onだとレプリケーション接続（pg_basebackupを含む）についてもログに出す
+  - `SQL rule`セクションは加えて以下が設定可能
     - class, object_type, object_name, log_sql, log_parameter, log_catalog
       - `class`に設定できるものは、NONE, DDL FUNCTION, MISC, READ, ROLE, WRITEの6つ
       - log_sql = offのときはSQL本文を出力しない（Object Audit的な振る舞いが可能）
@@ -80,7 +83,7 @@ log_error = on
 - 起動、停止ログは常に監査ログとして出力する
 
 ## イベントのログ出力(メイン処理)
-処理のメインとなる関数(hook等)をpgaudit.c、pgaudit.hに定義(個人的にはここも用途別にファイルを分けたい。。)
+処理のメインとなる関数(hook等)をpgaudit.c、pgaudit.hに定義
 
 ログ出力の設計は以下のとおり。
 - 出力内部関数
