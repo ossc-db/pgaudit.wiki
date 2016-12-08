@@ -20,6 +20,7 @@ log_format = 'csv'
 database = 'postgres'
 timestamp = '00:00:00 - 12:00:00'
 log_error = on
+log_replication = on
 
 [connection rule]
 database = 'postgres'
@@ -76,9 +77,9 @@ log_error = on
     - log_replication = onだとレプリケーション接続（pg_basebackupを含む）についてもログに出す
   - `SQL rule`セクションは加えて以下が設定可能
     - class, object_type, object_name, log_sql, log_parameter, log_catalog
-      - `class`に設定できるものは、NONE, DDL FUNCTION, MISC, READ, ROLE, WRITEの6つ
-      - log_sql = offのときはSQL本文を出力しない（Object Audit的な振る舞いが可能）
-      - log_parameter = offのときは、PreparedStatementのパラメータを出力しない
+      - classに設定できるものは、DDL FUNCTION, MISC, READ, ROLE, WRITE, ALLの7つで、指定必須。
+      - log_sql = onのときはSQL本文を出力する（Object Audit的な振る舞いが可能）
+      - log_parameter = onのときはPreparedStatementのパラメータを出力する
 - 監査ログの出力項目は固定とする。
 - 起動、停止ログは常に監査ログとして出力する
 
@@ -101,17 +102,17 @@ log_error = on
   - 設定ファイルで`log_level`が設定できるが、これは**監査ログのみ**を対象とする。通常の運用で出すpgauditのログには適用されないようにする。
 - 監査ログの内容
   - 監査に必要な固定の内容のデータを出力。(いつ、誰が、どこから、何をした、など)
-  - 出力形式は、`options`セクションでcsv、ssv(スペース区切り)、key-value(auditdの出力形式にあわせて)から選択可能。
+  - 出力形式は、`options`セクションのformatで指定。
     - csvの例) ap_srv,10000,SELECT,TABLE,SELECT * FROM rel;
-    - key-vauleの例)　host=ap_srv port=10000 command=SELECT kind=TABLE sql=SELECT * FROM rel;
-    - ssvの例) ap_srv 10000 SELECT TABLE "SELECT * FROM rel;"
+    - ssvの例)　ap_srv 10000 SELECT TABLE SELECT * FROM rel;
 
 ## ルールの判定
-- **ルールが未定儀=出力しない** 。
+- **ルールが未定儀=出力しない** 
 - ルールセクション自体の記述がない場合は、ルールがないということになるので監査ログ出力はしない。
 - 各ルールに指定されている項目にすべて該当した場合に監査ログを出力する。
   - 複数のルールにマッチしたイベントは、マッチした分だけのログが出力される
  　- なので一つのSQLで複数の監査ログが出力される可能性もある。
+
 ## syslog対応
 基本的にはadvancedブランチにあるやり方を踏襲すれば良いはず。
 
