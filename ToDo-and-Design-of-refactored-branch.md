@@ -15,6 +15,7 @@ logger = 'serverlog'
 role = 'audit_role'
 log_catalog = off
 log_format = 'csv'
+log_level = NOTICE
 
 [connection rule]
 database = 'postgres'
@@ -66,21 +67,23 @@ log_error = on
 - `#`以降はコメントとして扱う。コメントは行の途中でも可能。
 
 ### optionsセクション
-- role, log_formatが指定可能
+- 以下のパラメータが指定可能（カッコ内はデフォルト）
+  - role, log_format(csv). log_level(LOG)
 
 ### connection rule, SQL ruleセクション
 - 各ルールに関するパラメータ
-  - すべてのルール共通で指定できるもの
-    - timestamp, database, audit_role, application_name, remote_host, remote_port, log_error
-  - `connection rule`セクションは加えて以下が設定可能
-    - log_replication
+  - すべてのルール共通で指定できるもの（カッコ内はデフォルト）
+    - timestamp, database, audit_role, application_name, remote_host, remote_port, log_error(on)
+  - `connection rule`セクションは加えて以下が設定可能（カッコ内はデフォルト）
+    - log_replication(on)
     - log_replication = onだとレプリケーション接続（pg_basebackupを含む）についてもログに出す
-  - `SQL rule`セクションは加えて以下が設定可能
-    - class, object_type, object_name, log_sql, log_parameter, log_catalog
+  - `SQL rule`セクションは加えて以下が設定可能（カッコ内はデフォルト）
+    - class, object_type, object_name, log_sql(on), log_parameter(off), log_catalog(on), log_statement_once(off)
       - classに設定できるものは、DDL FUNCTION, MISC, READ, ROLE, WRITE, ALLの7つで、指定必須。
       - log_sql = onのときはSQL本文を出力する（Object Audit的な振る舞いが可能）
       - log_parameter = onのときはPreparedStatementのパラメータを出力する
 - 監査ログの出力項目は固定とする。
+  - SQL STATEでフィルタを掛けることはできないが監査ログ内にSQL STATEを表示する欄は用意する
 - 起動、停止ログは常に監査ログとして出力する
 
 ## イベントのログ出力(メイン処理)
@@ -149,6 +152,7 @@ log_error = on
 - その他
   - テスト★
     - 機能を追加するときは対応するテストと一緒にPRしてください。
+    - 監査ログにタイムスタンプ等が常に出力されるようにしてしまうと、regression testが大変なのでlog_format = 'test'的なのも用意する。
   - advancedブランチのregression testを取り込む。
   - スタンバイサーバ上でも問題なく動くかを確認。
     - できればテストケースとして入れたい。
