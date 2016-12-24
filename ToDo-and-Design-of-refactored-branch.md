@@ -94,8 +94,7 @@ struct AuditRule rules_template[] =
     {"object_type", NULL, false, 0, AUDIT_RULE_TYPE_BITMAP},
     {"object_id", NULL, false, 0, AUDIT_RULE_TYPE_STRING},
     {"application_name", NULL, false, 0, AUDIT_RULE_TYPE_STRING},
-    {"remote_host", NULL, false, 0, AUDIT_RULE_TYPE_STRING},
-    {"remote_port", NULL, false, 0, AUDIT_RULE_TYPE_INT}
+    {"remote_host", NULL, false, 0, AUDIT_RULE_TYPE_STRING}
 };
 ```
 
@@ -167,21 +166,12 @@ class = 'READ, WRITE'
   - エラーコード整備、エラー対応(ereportやelogの出力)★
   - syslog対応★
     - 設定値のパース部分だけはできてる。
-  - 出力フォーマットを決める★
-    - `format`を実装する場合は必要ないと考えているが、固定フォーマットで監査ログを出力する場合は、必要な情報を出すようにする。
-    - 複数の形式で監査ログを出力できるようにする。csv、ssv、key-valueなど。最低でもcsvはサポートする。
+  - 複数の形式で監査ログを出力できるようにする。csv、ssv、key-valueなど。最低でもcsvはサポートする。
   - 監査ログがどのルールによって出力されているかわからないので、「適用されたルール番号」を出しても良いかも。
-  - (intルールの判定関数の作成)
-    - apply_integer関数を作成する。
-    - 関数(中身なし)はあるので、apply_string()を参考に中身を埋める。(rule.c)
-    - ただし、intルールはポート番号にしか使わないので、優先度低
 - ルール対応(各種ルールを判定できるようにする。優先度高順)
   - audit_role★
     - 指定されたロールに所属するユーザが監査ログの出力対象になる。ユーザ名ではなく、ロールを指定するところが大切。
     - ロールを使って監査ユーザを判別できるようにする。優先度高。
-  - application_name, remote_host, remote_port★
-    - 監査ログの出力対象となる接続先を指定する。一番使われそうなのはremote_host。
-    - 上記の3つはどれか一つだけ実装されていればOKとしてもいいかも。優先度高。
   - object_type
     - 出力対象とするオブジェクトの種類をTABLE, INDEX等で指定する。
     - あったら便利だけど使用頻度は低いので、優先度低。
