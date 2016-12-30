@@ -65,9 +65,6 @@ remote_port = '5432, 6543'
 
 ### rule section
 - ルールはフィールドによって4つのタイプに分類する。また、ルールのタイプ毎にルールに当てはまるかどうかを判定する関数がある。(apply_XXX_rule()関数)
-  - AUDIT_RULE_TYPE_INT
-    - 数値を格納するフィールド。`remote_port`とか`current_user`
-    - apply_int_rule()で判定する
   - AUDIT_RULE_TYPE_STRING
     - 文字列を格納するフィールド。`database`とか`object_id`とか
     - apply_string_rule()で判定する
@@ -87,10 +84,8 @@ struct AuditRule rules_template[] =
 {
     {"timestamp", NULL, false, 0, AUDIT_RULE_TYPE_TIMESTAMP},
     {"database", NULL, false, 0, AUDIT_RULE_TYPE_STRING},
-    {"current_user", NULL, false, 0, AUDIT_RULE_TYPE_INT},
-    {"user", NULL, false, 0, AUDIT_RULE_TYPE_STRING},
+    {"audit_role", NULL, false, 0, AUDIT_RULE_TYPE_STRING},
     {"class", NULL, false, 0, AUDIT_RULE_TYPE_BITMAP},
-    {"command_tag", NULL, false, 0, AUDIT_RULE_TYPE_STRING},
     {"object_type", NULL, false, 0, AUDIT_RULE_TYPE_BITMAP},
     {"object_id", NULL, false, 0, AUDIT_RULE_TYPE_STRING},
     {"application_name", NULL, false, 0, AUDIT_RULE_TYPE_STRING},
@@ -112,7 +107,7 @@ struct AuditRule rules_template[] =
     - emit_log_hookですべてのログを引っ掛けて、目的のログかどうかを文字列一致で判定して、出力する。(advancedでやっている方法踏襲）
     - なにか他にいい方法があれば採用したい。
   - pgaudit内でのログ出力はEREPORT(ereport相当)、ELOG(elog相当)を使用する
-   　- これは、emit_log_hookの無限ループにならないようにするために用意した。
+   　- これは、emit_log_hookの無限ループにならないようにするために用意した関数。
 - 監査ログ以外のサーバログの扱い
   - 設定ファイルで`log_level`が設定できるが、これは**監査ログのみ**を対象とする。通常の運用で出すpgauditのログには適用されないようにする。
 - 監査ログの内容
@@ -175,9 +170,6 @@ class = 'READ, WRITE'
   - object_type
     - 出力対象とするオブジェクトの種類をTABLE, INDEX等で指定する。
     - あったら便利だけど使用頻度は低いので、優先度低。
-  - command_tag
-    - 出力対象とする操作をSELECT, UPDATE等で指定する。
-    - classと同じような効果になるので、優先度低。
 - その他
   - テスト★
     - 機能を追加するときは対応するテストと一緒にPRしてください。
