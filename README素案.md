@@ -195,10 +195,13 @@ The audit log by object audit log is fixed format as follows.
 |Column #|Contents|
 |----|--------|
 |1|Object audit log header. Fixed string `AUDIT: OBJECT`|
-|||
-|||
-|2|Class|
-
+|2|Statement id|
+|3|Substatement id|
+|4|Class|
+|5|Command tag|
+|6|Object type
+|7|Object name|
+|8|SQL|
 
 ### Example
 #### 1. Setting
@@ -260,7 +263,6 @@ AUDIT: OBJECT,3,1,READ,SELECT,TABLE,public.account_role_map,SELECT account.passw
             ON account.id = account_role_map.account_id
 ```
 
-
 ### Example
 
 In this example `Object audit logging` is used to illustrate how a granular approach may be taken towards logging of SELECT and DML statements. Note that logging on the account table is controlled by column-level permissions, while logging on account_role_map is table-level.
@@ -300,5 +302,5 @@ The PostgreSQL Audit Extension is based on the pgaudit project at https://github
 
 # Todo
 * リンク
-* example
-* object audit logging
+* example of session logging
+* ファイル分けたほうが良いかも。
