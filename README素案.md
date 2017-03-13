@@ -79,8 +79,8 @@ All pgaudit setting is configured in a pgaudit dedicated configuration file spec
 #### output section
 |Parameter|Description|Remarks|
 |--------|----------------|------|
-|logger|Logger you use; `serverlog` or `syslog`|-|
-|pathlog|Specifies the socket to which sysloged listens|Parameter for syslog|
+|logger|Logger you use; `serverlog` or `syslog`|The default is `serverlog`|
+|pathlog|Specifies the socket to which sysloged listens|Parameter for syslog. The default is `/dev/log`|
 |facility|See `man 3 syslog` for value|Parameter for syslog|
 |priority|See `man 3 syslog` for value|Parameter for syslog|
 |ident|See `man 3 syslog` for value|Parameter for syslog|
@@ -90,10 +90,10 @@ All pgaudit setting is configured in a pgaudit dedicated configuration file spec
 |Parameter|Description|Remarks|
 |--------|----------------|------|
 |role|The role name used by object audit logging|Parameter for **only** object audit logging|
-|log_catalog|Logging in case where all relation in a statement are in pg_catalog|-|
-|log_parameter|Logging statement parameter|-|
-|log_statement_once|Logging statement text and parameters with the first log entry|-|
-|log_level|Log level of audit log|-|
+|log_catalog|Logging in case where all relation in a statement are in pg_catalog|The default is `on`|
+|log_parameter|Logging statement parameter|The default is `off`|
+|log_statement_once|Logging statement text and parameters with the first log entry|The default is `off`|
+|log_level|Log level of audit log|The default is `LOG`|
 
 #### rule section
 The rule section is used for only session audit logging. Please refer to [Session Audit Logging](#session_audit_logging) for more details.
