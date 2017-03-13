@@ -308,7 +308,113 @@ AUDIT: OBJECT,3,1,READ,SELECT,TABLE,public.account_role_map,SELECT account.passw
 
 ## Caveats
 ## Installation
+### 1. Install PostgreSQL
+From the [official site of PostgreSQL]() download the source archive file "postgresql-X.Y.Z.tar.gz (please replace X.Y.Z with actual version number)" of PostgreSQL, and then build and install it.
+
+```
+$ tar zxf postgresql-X.Y.Z.tar.gz
+$ cd postgresql-X.Y.Z
+$ ./configure --prefix=/opt/pgsql-X.Y.Z
+$ make
+$ su
+# make install
+# exit
+```
+* --prefix : Specify the PostgreSQL installation directory. This is optional. By default, PostgreSQL is installed in /usr/local/pgsql.
+
+If PostgreSQL installed from RPM, the `postgresql-devel` package must be installed to build pgaudit.
+### 2. Install pgaudit
+Down load the source archive file of pgaudit or clone repository from github, and then build and install it.
+```
+$ git clone https://github.com/postgres/postgres.git
+$ cd pgaudit
+$ make USE_PGXS=1
+$ su
+# make USE_PGXS=1 install
+# exit
+```
+* USE_PGXS : USE_PGXS=1 must be always specified when building pgaudit.
+* If the PATH environment variable doesn't contains the path to pg_config, please set PG_CONFIG.
+
+### 3. Load pgaudit
+The installation operation of pgaudit consists of several phase. Please install and load pgaudit by following steps.
+
+#### 3-1. Create the empty rule pgaudit configuration file
+Before loading pgaudit create the empty rule pgaudit configuration file.
+```
+$ vi /path/to/pgaudit.conf
+[output]
+logger = 'serverlog'
+[option]
+level = 'LOG'
+# Don't define any rule section!
+```
+
+#### 3-2. postgresql.conf setting
+```
+$ vi $PGDATA/postgresql.conf
+shared_preload_libraries = 'pgaudit'
+pgaudit.config_file = '/path/to/pgaudit.conf'
+```
+#### 3-3. Start PostgreSQL server
+Please make sure the log message `LOG:  pgaudit extension initialized` is appeared in the server log.
+#### 3-4. Create pgaudit extension on PostgreSQL server
+```
+$ psql
+=# CREATE EXTENSION pgaudit;
+=# \dx
+                   List of installed extensions
+  Name   | Version |   Schema   |           Description           
+---------+---------+------------+---------------------------------
+ pgaudit | 1.0     | public     | provides auditing functionality
+ plpgsql | 1.0     | pg_catalog | PL/pgSQL procedural language
+(2 rows)
+```
+#### 3-5. Rewrite pgaudit configuration file
+After created pgaudit extension on PostgreSQL, please rewrite the pgaudit configuration file as you want.
+#### 3-6. Restart PostgreSQL server
+To apply changes, please restart PostgreSQL server. When restarting please make sure that your configuration is applied properly.
+```
+LOG:  log_level_string = LOG
+LOG:  log_level = 15
+LOG:  log_parameter = 0
+LOG:  log_statement_once = 0
+LOG:  log_for_test = 0
+LOG:  role = 
+LOG:  logger = serverlog
+LOG:  facility = (null)
+LOG:  priority = (null)
+LOG:  ident = (null)
+LOG:  option = (null)
+LOG:  pathlog = (null)
+LOG:  Rule 0
+LOG:      STR database = hoge_db
+LOG:      BMP class = 320
+LOG:      STR object_name = hoge_schema.hoge_table
+LOG:  Rule 1
+LOG:      STR database = hoge_db
+LOG:      BMP class = 4
+```
+
 ## Uninstallation
+### 1. Delete pgaudit
+Unload pgaudit from the database and then uinstall it.
+```
+$ psql -d <database name>
+=# DROP EXTENSION pgaudit;
+=# \q
+$ pg_ctl stop
+$ su
+# cd <pgaudit source directory>
+# make USE_PGXS=1 uninstall
+# exit
+```
+#### 2. Reset postgresql.conf
+Delete the following pgaudit related settings from postgresql.conf.
+
+* `shared_preload_libraries`
+* `pgaudit.config_file` paramter
+
 ## Note
 
 - Using syslogd
