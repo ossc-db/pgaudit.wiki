@@ -119,6 +119,7 @@ A filter is defined by a set of expression, which begins with a `field = 'value'
 For more detail of each field,
 
 * timestamp
+
 Specifies the filter by timestamps. When this keyword is used in an expression, possible values in the left-hand side are an interval and comma delimited intervals, which is a pair of timestamps (start and end). The format for timestamp pair is fixed as 'hh:mm:dd-hh:mm:dd';
  hh,mm and dd, are 2 digits, hh is 24-hour representation. And in an interval, the start timestamp should be smaller (earlier) than the end timestamp.
 
@@ -182,6 +183,45 @@ The audit session log is output with fixed format. The following table shows the
 |17|SQL|
 |18|Parameter|
 
+### Example
+
+In this example Session audit logging is used for logging DDL and SELECT statements. Note that the insert statement is not logged since the WRITE class is not enabled.
+
+#### 1. Setting
+Define a rule in pgaudit configuration file like follows.
+
+```
+$ vi audit.conf
+:
+[rule]
+class = 'READ, WRITE'
+object_name = 'myschema.account'
+```
+
+#### 2. Logging session audit
+
+If the client executes the following SQL,
+```sql
+CREATE TABLE account
+(
+    id int,
+    name text,
+    password text,
+    description text
+);
+INSERT INTO account (id, name, password, description)
+             VALUES (1, 'user1', 'HASH1', 'blah, blah');
+SELECT * FROM account;
+```
+You will get the following audit logs.
+```
+LOG:  AUDIT: SESSION,WRITE,2017-03-12 19:00:49 PDT,[local],19944,psql,appuser,postgres,2/7,1,1,INSERT,,TABLE,myschema.account,,"INSERT INTO myschema.account (id, name, password, description)
+                     VALUES (1, 'user1', 'HASH1', 'blah, blah');",<not logged>
+LOG:  AUDIT: SESSION,READ,2017-03-12 19:00:58 PDT,[local],19944,psql,appuser,postgres,2/8,2,1,SELECT,,TABLE,myschema.account,,SELECT * FROM myschema.account;,<not logged>
+```
+
+Please make sure that since class `DDL` is not define in class parameter, `CREATE TABLE` DDL is not appeared in audit log file.
+
 ## <a name="object_audit_logging">Object Audit Logging
 
 Object audit logging logs statements that affect a particular relation. Only SELECT, INSERT, UPDATE and DELETE commands are supported. TRUNCATE is not included in `Object audit logging`.
@@ -204,6 +244,9 @@ The audit log by object audit log is fixed format as follows.
 |8|SQL|
 
 ### Example
+
+In this example Object audit logging is used to illustrate how a granular approach may be taken towards logging of SELECT and DML statements. Note that logging on the account table is controlled by column-level permissions, while logging on account_role_map is table-level.
+
 #### 1. Setting
 Create new user for object auditing and specify it as a audit user by setting `role` parameter in option section.
 
@@ -262,11 +305,6 @@ AUDIT: OBJECT,3,1,READ,SELECT,TABLE,public.account_role_map,SELECT account.passw
        INNER JOIN account_role_map
             ON account.id = account_role_map.account_id
 ```
-
-### Example
-
-In this example `Object audit logging` is used to illustrate how a granular approach may be taken towards logging of SELECT and DML statements. Note that logging on the account table is controlled by column-level permissions, while logging on account_role_map is table-level.
-
 
 ## Caveats
 ## Installation
